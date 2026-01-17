@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CBTLearning LEVEL 5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+html,body{
+  margin:0;padding:0;background:#000;color:#fff;
+  font-family:system-ui,Arial,sans-serif;height:100%;overflow:hidden;
+}
+#app{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;}
+.card{
+  width:360px;height:640px;border-radius:20px;
+  padding:16px;display:flex;flex-direction:column;
+  justify-content:space-between;
+  background:linear-gradient(180deg,#111,#000);
+  box-shadow:0 0 50px rgba(0,0,0,.8);
+  overflow:hidden;
+  animation:zoomIn .4s ease;
+}
+@keyframes zoomIn{from{transform:scale(.85)}to{transform:scale(1)}}
+.badge{font-size:11px;opacity:.6;text-align:center;}
+.hook{font-size:26px;font-weight:800;text-align:center;animation:pop .4s ease;}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.question{font-size:22px;text-align:center;animation:slide .4s ease;}
+@keyframes slide{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.opt{
+  border:1px solid #444;padding:10px;border-radius:10px;
+  text-align:center;animation:fade .4s ease;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.timerwrap{height:6px;background:#222;border-radius:4px;overflow:hidden;}
+.timerbar{height:100%;background:#0f0;width:100%;transition:width 1s linear;}
+.reveal{
+  font-size:20px;color:#0f0;font-weight:800;
+  text-align:center;animation:flash .5s ease;
+}
+@keyframes flash{0%,100%{opacity:0}50%{opacity:1}}
+.subtitle{
+  font-size:14px;opacity:.8;text-align:center;
+  animation:fade .3s ease;
+}
+.swipe{
+  position:absolute;bottom:10px;width:100%;
+  text-align:center;font-size:12px;opacity:.4;
+  animation:swipe 2s infinite;
+}
+@keyframes swipe{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+  100%{transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="card" id="card">
+    <div class="badge" id="badge"></div>
+    <div class="hook" id="hook"></div>
+    <div class="timerwrap"><div class="timerbar" id="bar"></div></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="reveal" id="reveal" style="display:none"></div>
+    <div class="subtitle" id="subtitle"></div>
+    <div class="swipe">▲ swipe illusion</div>
+  </div>
+</div>
+
+<script>
+// =======================
+// LEVEL 5 VIRAL ENGINE
+// =======================
+
+const HOOKS=[
+ "Only 1% pass this",
+ "Your brain will lie",
+ "Most fail Q2",
+ "Don’t blink",
+ "Looks easy… isn’t",
+ "Try not to rush"
+];
+
+const SUBS=[
+ "Think carefully…",
+ "Most people answer wrong",
+ "Don’t guess",
+ "Wait for reveal",
+ "Almost there…"
+];
+
+const CTAS=[
+ "Comment your answer",
+ "Replay if wrong",
+ "Follow for daily",
+ "Try again tomorrow"
+];
+
+const TRAPS=[
+ {q:"7 + 7 × 0 = ?",o:["0","7","14","49"],a:"7"},
+ {q:"2³ + 3² = ?",o:["17","13","14","19"],a:"17"},
+ {q:"Heavier: 1kg steel or feathers?",o:["Steel","Feathers","Same","Unknown"],a:"Same"},
+ {q:"2,4,8,16, ?",o:["18","24","32","30"],a:"32"},
+ {q:"Bat & ball = $1.10. Ball = ?",o:["$0.10","$0.05","$0.01","$0.50"],a:"$0.05"},
+ {q:"△ ◇ △ ◇ ?",o:["△","◇","○","□"],a:"△"},
+ {q:"9 ÷ 3 + 2 = ?",o:["5","3","6","9"],a:"5"},
+ {q:"Prime: 4,6,9,7",o:["4","6","9","7"],a:"7"}
+];
+
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+
+let ladder = shuffle([...TRAPS]).slice(0,3);
+let step = 0;
+let time = 4;
+let tInt;
+
+function render(){
+  const q = ladder[step];
+  document.getElementById("badge").innerText=`Q ${step+1}/3`;
+  document.getElementById("hook").innerText = pick(HOOKS);
+  document.getElementById("question").innerText = q.q;
+  document.getElementById("subtitle").innerText = pick(SUBS);
+
+  const opt = document.getElementById("options");
+  opt.innerHTML="";
+  shuffle([...q.o]).forEach(v=>{
+    const d=document.createElement("div");
+    d.className="opt"; d.innerText=v;
+    opt.appendChild(d);
+  });
+
+  document.getElementById("reveal").style.display="none";
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(tInt);
+  time = 4;
+  const bar = document.getElementById("bar");
+  bar.style.width="100%";
+
+  tInt=setInterval(()=>{
+    time--;
+    bar.style.width = (time/4*100)+"%";
+    document.getElementById("subtitle").innerText = pick(SUBS);
+    if(time<=0){
+      clearInterval(tInt);
+      reveal();
+    }
+  },1000);
+}
+
+function reveal(){
+  const r=document.getElementById("reveal");
+  r.innerText="ANSWER: "+ladder[step].a;
+  r.style.display="block";
+  document.getElementById("subtitle").innerText = pick(CTAS);
+
+  setTimeout(next,1500);
+}
+
+function next(){
+  step++;
+  document.getElementById("card").style.animation="zoomIn .3s ease";
+  if(step>=ladder.length){
+    ladder = shuffle([...TRAPS]).slice(0,3);
+    step=0;
+  }
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
